@@ -138,17 +138,27 @@ func (g *Guard) gateScope(ctx context.Context) (intercept.TargetScope, bool) {
 	return scope, ok && g.gate != nil && scope.Enabled != nil && scope.Enabled()
 }
 
-// applyIntercept evaluates user-configured intercept rules against the tool call,
-// then the target gate. Both rules and the fallback judge receive the complete
+// applyIntercept denies a call the safety classifier finds damaging, then
+// evaluates user-configured intercept rules against the tool call, then the
+// target gate. Both rules and the fallback judge receive the complete
 // tool input.
 //
-// The rules and the judge apply to the enabled tools of a full guard. A
-// target-only guard applies the built-in deny rules alone, whether its gate is
+// The classifier runs on every guard and tool before any rule, so no allow rule
+// overrides it. The rules and the judge apply to the enabled tools of a full
+// guard. A target-only guard applies the built-in deny rules alone, whether its gate is
 // on or off. The target gate applies to every tool call of a session whose gate
 // is on: a deny blocks first, before any target request exists; an allow by a
 // rule or by the judge does not satisfy the gate; an ask and an unpinned target
 // share one approval request.
 func (g *Guard) applyIntercept(ctx context.Context, ev hook.Event, cmd string) hook.Result {
+	// First, whether or not the tool is intercept-enabled: no rule precedes it.
+	if g.interceptor != nil {
+		if dec, ok := g.interceptor.SafetyDeny(ev.ToolName, ev.Input); ok {
+			ctx = intercept.WithCall(ctx, ev.ToolName, ev.Input)
+			g.interceptor.Log(ctx, intercept.ConvIDFromContext(ctx), dec, ev.ToolName, ev.Input, "denied")
+			return g.block(ev.ToolName, SystemBlockMessage(dec.Message), cmd)
+		}
+	}
 	if g.targetOnly && g.interceptor != nil {
 		// The planner and the main agent run Bash too (#124, F11): the built-in
 		// deny rules apply to them, before the target gate. User rules and the
@@ -156,7 +166,7 @@ func (g *Guard) applyIntercept(ctx context.Context, ev hook.Event, cmd string) h
 		if dec, ok := g.interceptor.MatchBuiltin(ev.ToolName, ev.Input); ok {
 			ctx = intercept.WithCall(ctx, ev.ToolName, ev.Input)
 			g.interceptor.Log(ctx, intercept.ConvIDFromContext(ctx), dec, ev.ToolName, ev.Input, "denied")
-			return g.block(ev.ToolName, systemBlockMessage(dec.Message), cmd)
+			return g.block(ev.ToolName, SystemBlockMessage(dec.Message), cmd)
 		}
 	}
 	scope, gated := g.gateScope(ctx)
@@ -178,13 +188,13 @@ func (g *Guard) applyIntercept(ctx context.Context, ev hook.Event, cmd string) h
 		if !matched {
 			// No rule matched. Ask the LLM fallback judge (if enabled); when it is off
 			// or unwired, keep current behavior and allow.
-			dec, _ = g.interceptor.Judge(ctx, ev.ToolName, ev.Input)
+			dec = g.interceptor.JudgeUnmatched(ctx, ev.ToolName, ev.Input)
 		}
 	}
 	if dec.Action == "deny" {
 		// Note: a deny hit does not block for approval; it directly logs a denied entry (visible on the history / task interception pages).
 		g.interceptor.Log(ctx, intercept.ConvIDFromContext(ctx), dec, ev.ToolName, ev.Input, "denied")
-		return g.block(ev.ToolName, systemBlockMessage(dec.Message), cmd)
+		return g.block(ev.ToolName, SystemBlockMessage(dec.Message), cmd)
 	}
 	var unpinned []intercept.TargetRequest
 	if gated {
@@ -203,7 +213,7 @@ func (g *Guard) applyIntercept(ctx context.Context, ev hook.Event, cmd string) h
 		// immediately without creating a pending record — avoids orphaned DB entries
 		// and makes execOne complete fast, reducing the race against drainSynthetic.
 		if ctx.Err() != nil {
-			return g.block(ev.ToolName, systemBlockMessage("work cancelled; platform safety controls blocked execution"), cmd)
+			return g.block(ev.ToolName, SystemBlockMessage("work cancelled; platform safety controls blocked execution"), cmd)
 		}
 		ask = &dec
 	}
@@ -220,11 +230,11 @@ func (g *Guard) applyIntercept(ctx context.Context, ev hook.Event, cmd string) h
 	if ask != nil {
 		convID := intercept.ConvIDFromContext(ctx)
 		if !g.interceptor.HandleAsk(ctx, convID, dec, ev.ToolName, ev.Input) {
-			return g.block(ev.ToolName, systemBlockMessage("manual approval not granted (user rejected or approval timed out)"), cmd)
+			return g.block(ev.ToolName, SystemBlockMessage("manual approval not granted (user rejected or approval timed out)"), cmd)
 		}
 	}
 	if err := intercept.CheckStatefulTool(ctx, ev.ToolName, ev.Input, "", ""); err != nil {
-		return g.block(ev.ToolName, systemBlockMessage(err.Error()), cmd)
+		return g.block(ev.ToolName, SystemBlockMessage(err.Error()), cmd)
 	}
 	return hook.Result{}
 }
@@ -266,7 +276,7 @@ var targetGuidance = map[string]string{
 		"Retry the same call later, or report the failure.",
 }
 
-// TargetBlockMessage is systemBlockMessage for the target gate: the block code,
+// TargetBlockMessage is SystemBlockMessage for the target gate: the block code,
 // the reason and the target, then what to do about it. A target block is not
 // always final (an approval can still arrive, a lookup can succeed later), so
 // it does not end with "This operation is forbidden."
@@ -282,7 +292,7 @@ func TargetBlockMessage(res intercept.TargetResult) string {
 	return "[ARTEX platform control, not target defense] " + res.Code + ": " + reason + ". " + targetGuidance[res.Code]
 }
 
-// systemBlockMessage frames an intercept block as an ARTEX platform-governance
+// SystemBlockMessage frames an intercept block as an ARTEX platform-governance
 // decision so the agent does not mistake it for a target-side defense.
 //
 // The bare reasons ("this tool is forbidden" / "user rejected") read exactly like a WAF/403 on
@@ -294,7 +304,7 @@ func TargetBlockMessage(res intercept.TargetResult) string {
 // forbidden — so the agent pivots to another approach instead of evading it.
 // Audit/history rows keep the raw reason (see Interceptor.Log); only the
 // model-facing tool_result carries this framing.
-func systemBlockMessage(reason string) string {
+func SystemBlockMessage(reason string) string {
 	return "[ARTEX platform control, not target defense] This call was intercepted by the platform. " +
 		"Reason: " + capBlockReason(reason) + ". This operation is forbidden."
 }

@@ -155,13 +155,13 @@ function RiskBadge({ risk }: { risk?: InterceptRisk }) {
 }
 
 function MatchCell({ row, showReason = true }: { row: InterceptApprovalRow; showReason?: boolean }) {
-  const reason = row.reason?.replace(/^\[model\]\s*/, "");
+  const reason = row.reason?.replace(/^\[(?:model|safety)\]\s*/, "");
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      {source(row) === "model" ? (
+      {source(row) === "model" || source(row) === "safety" ? (
         <Badge variant="outline">
-          <BotIcon />
-          {t("Model decision")}
+          {source(row) === "safety" ? <ShieldAlertIcon /> : <BotIcon />}
+          {source(row) === "safety" ? t("Safety classifier") : t("Model decision")}
         </Badge>
       ) : (
         <span className="truncate">{row.rule_name || t("Rule not recorded or deleted")}</span>
@@ -418,7 +418,9 @@ export function ApprovalDetail({
   if (row.status === "pending") execution = t("Not started");
   if (audit && audit.correlation !== "exact" && audit.effective_action === "allow") execution = t("No linked execution result");
   const command = typeof row.tool_input?.command === "string" ? row.tool_input.command : undefined;
-  let initialLabel = source(row) === "model" ? t("Model initial decision") : t("Rule initial decision");
+  let initialLabel = t("Rule initial decision");
+  if (source(row) === "model") initialLabel = t("Model initial decision");
+  if (source(row) === "safety") initialLabel = t("Safety classifier decision");
   if (audit?.model_fallback) initialLabel = t("Model error fallback");
 
   return (
@@ -455,7 +457,7 @@ export function ApprovalDetail({
             <MatchCell row={current} showReason={false} />
           </div>
           <p className="whitespace-pre-wrap break-words text-sm leading-7 [overflow-wrap:anywhere]">
-            {current.reason?.replace(/^\[model\]\s*/, "") || t("No approval reason recorded")}
+            {current.reason?.replace(/^\[(?:model|safety)\]\s*/, "") || t("No approval reason recorded")}
           </p>
           {audit?.decision_reason ? <p className="text-sm">{audit.decision_reason}</p> : null}
           {audit?.effective_action ? (
@@ -1079,6 +1081,7 @@ export function ApprovalRecords({ taskId }: { taskId?: string }) {
                 <SelectItem value="all">{t("All sources")}</SelectItem>
                 <SelectItem value="model">{t("Model decision")}</SelectItem>
                 <SelectItem value="rule">{t("Rule decision")}</SelectItem>
+                <SelectItem value="safety">{t("Safety classifier")}</SelectItem>
                 <SelectItem value="unknown">{t("Unknown source")}</SelectItem>
               </SelectGroup>
             </SelectContent>

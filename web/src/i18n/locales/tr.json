@@ -1970,6 +1970,8 @@
   "Running workers": "Aktif çalışanlar",
   "Running…": "Çalışıyor…",
   "runtime": "çalışma zamanı",
+  "Safety classifier": "Güvenlik sınıflandırıcısı",
+  "Safety classifier decision": "Güvenlik sınıflandırıcısının kararı",
   "Same-provider safe-window retry": "Aynı sağlayıcıda güvenli pencere yeniden denemesi",
   "Sample params JSON, e.g. {\"target\":\"example.com\"}": "Örnek parametre JSON'u, ör. {\"target\":\"example.com\"}",
   "Save": "Kaydet",

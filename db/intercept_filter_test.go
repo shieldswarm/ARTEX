@@ -139,3 +139,45 @@ func TestInterceptApprovalFilters(t *testing.T) {
 		}
 	}
 }
+
+func TestInterceptSourceAndDecider(t *testing.T) {
+	for _, c := range []struct {
+		ruleID            int64
+		reason            string
+		source, decidedBy string
+	}{
+		{0, SafetyReasonPrefix + " deny dos: hping3 --flood", "safety", "system"},
+		{0, ModelReasonPrefix + " fixture", "model", "model"},
+		{0, "legacy reason", "unknown", "model"},
+		{7, "rule reason", "rule", "rule"},
+		{7, SafetyReasonPrefix + " owned by a rule", "rule", "rule"},
+	} {
+		if got := interceptSource(c.ruleID, c.reason); got != c.source {
+			t.Errorf("interceptSource(%d, %q) = %q, want %q", c.ruleID, c.reason, got, c.source)
+		}
+		if got := decidedByFor(c.ruleID, c.reason); got != c.decidedBy {
+			t.Errorf("decidedByFor(%d, %q) = %q, want %q", c.ruleID, c.reason, got, c.decidedBy)
+		}
+	}
+}
+
+func TestInterceptApprovalFilterSafety(t *testing.T) {
+	d, err := Open(testDSN(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = d.Close() })
+	task := "approval-filter-safety-" + t.Name()
+	t.Cleanup(func() { _, _ = d.Exec(`DELETE FROM intercept_pending WHERE task_id=$1`, task) })
+	id, err := d.CreateDecidedIntercept(0, 0, task, "test", "Bash", []byte(`{"command":"hping3 --flood 10.0.0.5"}`), "denied", SafetyReasonPrefix+" deny dos: hping3 --flood")
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows, total, err := d.ListTaskInterceptsPage(task, 1, 20, InterceptApprovalFilter{DecisionSource: "safety"})
+	if err != nil || total != 1 || len(rows) != 1 || rows[0].ID != id || rows[0].DecisionSource != "safety" || rows[0].DecidedBy != "system" {
+		t.Fatalf("safety filter: total=%d rows=%+v err=%v", total, rows, err)
+	}
+	if _, total, err = d.ListTaskInterceptsPage(task, 1, 20, InterceptApprovalFilter{DecisionSource: "model"}); err != nil || total != 0 {
+		t.Fatalf("model filter: total=%d err=%v", total, err)
+	}
+}
