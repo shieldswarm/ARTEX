@@ -364,9 +364,9 @@ func interceptFilterParams(q url.Values) (db.InterceptApprovalFilter, error) {
 		return filter, fmt.Errorf("status must be pending, allowed, denied or timeout")
 	}
 	switch filter.DecisionSource {
-	case "", "model", "rule", "target", "unknown":
+	case "", "model", "rule", "target", "safety", "unknown":
 	default:
-		return filter, fmt.Errorf("decision_source must be model, rule, target or unknown")
+		return filter, fmt.Errorf("decision_source must be model, rule, target, safety or unknown")
 	}
 	switch filter.DecidedBy {
 	case "", "human", "rule", "model", "system":

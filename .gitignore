@@ -66,3 +66,8 @@ posture-runs/
 
 # benchmark runner output (one dir per run)
 benchmark-results/
+
+# Local design notes and plans (never committed)
+docs/superpowers/
+docs/decisions/
+.superpowers/

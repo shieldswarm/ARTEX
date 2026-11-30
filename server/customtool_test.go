@@ -12,6 +12,9 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/Autumn-27/artex/intercept"
+	actool "github.com/Autumn-27/norma/tool"
 )
 
 func TestRenderTemplateCommand(t *testing.T) {
@@ -213,5 +216,26 @@ func TestHTTPToolTruncatesLargeBody(t *testing.T) {
 	out := res.Flatten()
 	if len(out) >= 40000 {
 		t.Fatalf("oversized http body was not truncated: len=%d", len(out))
+	}
+}
+
+// A custom command tool runs its rendered command through the safety
+// classifier before Bash: a parameter can make a harmless template damaging.
+func TestRunCommandToolDeniesClassifiedDamage(t *testing.T) {
+	s := &Server{m: &Manager{interceptor: intercept.New(nil)}}
+	// Port 1 of a TEST-NET-1 address: if the deny regressed, the command reaches no server.
+	spec, _ := json.Marshal(map[string]string{"command": "redis-cli -h {host} -p 1 {verb}"})
+	// A gate that is on and names the command's host would ask for a target
+	// approval, and with no store behind it could not answer: only a deny that
+	// precedes the gate returns the safety message.
+	gated := intercept.WithTargetScope(context.Background(), intercept.TargetScope{
+		TaskID: "t", WaitBound: time.Minute, Enabled: func() bool { return true }, Interceptor: s.m.interceptor})
+	res, err := s.runCommandTool(gated, "redis_tool", spec,
+		map[string]any{"host": "192.0.2.1", "verb": "FLUSHALL"}, &actool.ToolContext{WorkingDir: t.TempDir()})
+	if err != nil || !res.IsError || len(res.Content) == 0 {
+		t.Fatalf("res=%+v err=%v, want a block", res, err)
+	}
+	if msg := res.Content[0].Text; !strings.HasPrefix(msg, "[ARTEX platform control, not target defense]") || !strings.Contains(msg, "data_loss") {
+		t.Fatalf("message=%q", msg)
 	}
 }

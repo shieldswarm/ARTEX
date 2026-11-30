@@ -71,15 +71,7 @@ func ExtractTargets(toolName string, input []byte) []Target {
 // ExtractTargets returns them, and the URLs it writes, as written, for the URL
 // block rules. A URL is kept only when it names a target.
 func extractDeclared(toolName string, input []byte) targetList {
-	if toolName == executeExtraTool {
-		var in struct {
-			ToolName string          `json:"tool_name"`
-			Params   json.RawMessage `json:"params"`
-		}
-		if json.Unmarshal(input, &in) == nil && in.ToolName != "" && in.ToolName != executeExtraTool {
-			toolName, input = in.ToolName, in.Params
-		}
-	}
+	toolName, input = unwrapExtraTool(toolName, input)
 	if noTargetTools[toolName] {
 		return targetList{}
 	}
@@ -99,6 +91,22 @@ func extractDeclared(toolName string, input []byte) targetList {
 		out.scanStrings(input)
 	}
 	return out
+}
+
+// unwrapExtraTool returns the inner tool and params of an ExecuteExtraTool call,
+// and its arguments unchanged for any other tool.
+func unwrapExtraTool(toolName string, input []byte) (string, []byte) {
+	if toolName != executeExtraTool {
+		return toolName, input
+	}
+	var in struct {
+		ToolName string          `json:"tool_name"`
+		Params   json.RawMessage `json:"params"`
+	}
+	if json.Unmarshal(input, &in) == nil && in.ToolName != "" && in.ToolName != executeExtraTool {
+		return in.ToolName, in.Params
+	}
+	return toolName, input
 }
 
 // declaredInput holds the fields of the built-in tools that carry a target.

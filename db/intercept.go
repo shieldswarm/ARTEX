@@ -166,12 +166,7 @@ func (d *DB) CreateDecidedIntercept(ruleID, convID int64, taskID, agentName, too
 	if ruleID != 0 {
 		ruleIDPtr = &ruleID
 	}
-	// Rows logged here were settled without a human: by the matching rule, or by
-	// the model judge when no rule owns the decision.
-	decidedBy := "model"
-	if ruleID != 0 {
-		decidedBy = "rule"
-	}
+	decidedBy := decidedByFor(ruleID, reason)
 	var id int64
 	err := d.QueryRow(`
 INSERT INTO intercept_pending(rule_id, conversation_id, task_id, agent_name, tool_name, tool_input, status, reason, decided_at, decision_source, audit, decided_by)
@@ -249,6 +244,10 @@ func isModelReason(reason string) bool {
 		strings.HasPrefix(reason, legacyModelReasonPrefix)
 }
 
+// SafetyReasonPrefix starts every reason written by the deterministic safety
+// classifier; readers derive decision_source='safety' from it.
+const SafetyReasonPrefix = "[safety]"
+
 // Keep legacy rows without decision_source consistent with their displayed source.
 // Mirrors isModelReason; PostgreSQL LIKE is case-sensitive and '[' is literal.
 const approvalDecisionSource = `COALESCE(NULLIF(ip.decision_source,''), CASE
@@ -280,7 +279,22 @@ func interceptSource(ruleID int64, reason string) string {
 	if isModelReason(reason) {
 		return "model"
 	}
+	if strings.HasPrefix(reason, SafetyReasonPrefix) {
+		return "safety"
+	}
 	return "unknown"
+}
+
+// decidedByFor names who settled a row logged without a human: the matching
+// rule, the platform for a safety deny, or the model judge when no rule owns it.
+func decidedByFor(ruleID int64, reason string) string {
+	switch {
+	case ruleID != 0:
+		return "rule"
+	case strings.HasPrefix(reason, SafetyReasonPrefix):
+		return "system"
+	}
+	return "model"
 }
 
 func firstAudit(audits []*InterceptAudit) any {

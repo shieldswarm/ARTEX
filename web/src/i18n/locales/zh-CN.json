@@ -1970,6 +1970,8 @@
   "Running workers": "运行中 Worker",
   "Running…": "运行中…",
   "runtime": "运行时",
+  "Safety classifier": "安全分类器",
+  "Safety classifier decision": "安全分类器判定",
   "Same-provider safe-window retry": "同 provider 安全窗口重试",
   "Sample params JSON, e.g. {\"target\":\"example.com\"}": "示例参数 JSON，如 {\"target\":\"example.com\"}",
   "Save": "保存",

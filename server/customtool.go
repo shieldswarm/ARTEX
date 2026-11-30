@@ -448,6 +448,13 @@ func (s *Server) runCommandTool(ctx context.Context, key string, execRaw json.Ra
 		return actool.Errorf("command is empty"), nil
 	}
 	cmd := renderTemplate(spec.Command, params, shellQuote)
+	// Classify the rendered command first: a parameter can make it damaging, and
+	// a safety deny is certain, so it never waits on a target approval.
+	bashIn, _ := json.Marshal(map[string]any{"command": cmd})
+	if dec, ok := s.m.interceptor.SafetyDeny("Bash", bashIn); ok {
+		s.m.interceptor.Log(ctx, intercept.ConvIDFromContext(ctx), dec, key, bashIn, "denied")
+		return actool.Errorf(guard.SystemBlockMessage(dec.Message)), nil
+	}
 	// The hook saw the parameters, not the command they render: the target gate
 	// reads the rendered command here, also without the quoting of the parameters.
 	if res := intercept.GateRenderedCommand(ctx, key, cmd, renderTemplate(spec.Command, params, identity)); res.Code != "" {
@@ -458,7 +465,6 @@ func (s *Server) runCommandTool(ctx context.Context, key string, execRaw json.Ra
 	}
 	// Reuse the low-level run Bash also uses (via the Bash CoreTool.Call): it
 	// automatically inherits the safety floor/timeout/proxy env/output overflow. The tool is a peer of Bash sharing that low level, not routed through the Bash tool for the model to call.
-	bashIn, _ := json.Marshal(map[string]any{"command": cmd})
 	if spec.TimeoutMs > 0 {
 		var cancel context.CancelFunc
 		ctx, cancel = context.WithTimeout(ctx, timeoutOr(spec.TimeoutMs, 120000))
